@@ -1,10 +1,13 @@
-name: CloudNexus CI
+name: CloudNexus CI/CD
 
 on:
   push:
     branches: [main, master]
   pull_request:
     branches: [main, master]
+
+permissions:
+  contents: read
 
 jobs:
   validate:
@@ -29,10 +32,15 @@ jobs:
           python -m pip install --quiet yamllint
           yamllint -d relaxed k8s/
 
-  docker-build:
-    name: Build Docker Images
+  docker-publish:
+    name: Build and Publish Docker Images
     runs-on: ubuntu-latest
     needs: validate
+    if: github.event_name == 'push'
+
+    permissions:
+      contents: read
+      packages: write
 
     steps:
       - name: Checkout repository
@@ -41,30 +49,49 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Build API Gateway
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and publish API Gateway
         uses: docker/build-push-action@v6
         with:
           context: .
           file: gateway/Dockerfile
-          push: false
+          push: true
+          tags: |
+            ghcr.io/shakilakhokhar/cloudnexus-api-gateway:latest
+            ghcr.io/shakilakhokhar/cloudnexus-api-gateway:${{ github.sha }}
 
-      - name: Build User Service
+      - name: Build and publish User Service
         uses: docker/build-push-action@v6
         with:
           context: .
           file: services/user-services/Dockerfile
-          push: false
+          push: true
+          tags: |
+            ghcr.io/shakilakhokhar/cloudnexus-user-service:latest
+            ghcr.io/shakilakhokhar/cloudnexus-user-service:${{ github.sha }}
 
-      - name: Build Product Service
+      - name: Build and publish Product Service
         uses: docker/build-push-action@v6
         with:
           context: .
           file: services/product-service/Dockerfile
-          push: false
+          push: true
+          tags: |
+            ghcr.io/shakilakhokhar/cloudnexus-product-service:latest
+            ghcr.io/shakilakhokhar/cloudnexus-product-service:${{ github.sha }}
 
-      - name: Build Order Service
+      - name: Build and publish Order Service
         uses: docker/build-push-action@v6
         with:
           context: .
           file: services/order-services/Dockerfile
-          push: false
+          push: true
+          tags: |
+            ghcr.io/shakilakhokhar/cloudnexus-order-service:latest
+            ghcr.io/shakilakhokhar/cloudnexus-order-service:${{ github.sha }}

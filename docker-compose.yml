@@ -1,0 +1,50 @@
+
+services:
+
+  user-service:
+    build:
+      context: .
+      dockerfile: services/user-services/Dockerfile
+    container_name: user-service
+    ports:
+      - "5001:5001"
+    restart: unless-stopped
+
+  product-service:
+    build:
+      context: .
+      dockerfile: services/product-service/Dockerfile
+    container_name: product-service
+    ports:
+      - "5002:5002"
+    restart: unless-stopped
+
+  order-service:
+    build:
+      context: .
+      dockerfile: services/order-services/Dockerfile
+    container_name: order-service
+    ports:
+      - "5003:5003"
+    environment:
+      PRODUCT_SERVICE_URL: http://product-service:5002
+    depends_on:
+      - product-service
+    restart: unless-stopped
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    container_name: api-gateway
+    ports:
+      - "5000:5000"
+    environment:
+      USER_SERVICE_URL: http://user-service:5001
+      PRODUCT_SERVICE_URL: http://product-service:5002
+      ORDER_SERVICE_URL: http://order-service:5003
+    depends_on:
+      - user-service
+      - product-service
+      - order-service
+    restart: unless-stopped

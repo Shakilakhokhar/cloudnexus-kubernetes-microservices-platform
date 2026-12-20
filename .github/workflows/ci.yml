@@ -1,31 +1,4 @@
-cd "/mnt/d/shakila khokhar/kubernetes-microservices-platform"
-
-cat >> .github/workflows/ci.yml <<'EOF'
-
-  deploy:
-    name: Deploy CloudNexus to Kubernetes
-    runs-on: self-hosted
-    needs: docker-publish
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Deploy CloudNexus
-        run: |
-          kubectl apply -f k8s/gateway-deployment.yaml
-          kubectl apply -f k8s/user-deployment.yaml
-          kubectl apply -f k8s/product-deployment.yaml
-          kubectl apply -f k8s/order-deployment.yaml
-
-      - name: Verify deployments
-        run: |
-          kubectl rollout status deployment/api-gateway --timeout=120s
-          kubectl rollout status deployment/user-service --timeout=120s
-          kubectl rollout status deployment/product-service --timeout=120s
-          kubectl rollout status deployment/order-service --timeout=120s
-EOFname: CloudNexus CI/CD
+name: CloudNexus CI/CD
 
 on:
   push:
@@ -122,3 +95,28 @@ jobs:
           tags: |
             ghcr.io/shakilakhokhar/cloudnexus-order-service:latest
             ghcr.io/shakilakhokhar/cloudnexus-order-service:${{ github.sha }}
+
+  deploy:
+    name: Deploy CloudNexus to Kubernetes
+    runs-on: self-hosted
+    needs: docker-publish
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Deploy CloudNexus
+        run: |
+          kubectl apply -f k8s/gateway-deployment.yaml
+          kubectl apply -f k8s/user-deployment.yaml
+          kubectl apply -f k8s/product-deployment.yaml
+          kubectl apply -f k8s/order-deployment.yaml
+
+      - name: Verify deployments
+        run: |
+          kubectl rollout status deployment/api-gateway --timeout=120s
+          kubectl rollout status deployment/user-service --timeout=120s
+          kubectl rollout status deployment/product-service --timeout=120s
+          kubectl rollout status deployment/order-service --timeout=120s
+

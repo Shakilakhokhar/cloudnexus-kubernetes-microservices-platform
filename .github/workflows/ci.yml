@@ -119,4 +119,3 @@ jobs:
           kubectl rollout status deployment/user-service --timeout=120s
           kubectl rollout status deployment/product-service --timeout=120s
           kubectl rollout status deployment/order-service --timeout=120s
-

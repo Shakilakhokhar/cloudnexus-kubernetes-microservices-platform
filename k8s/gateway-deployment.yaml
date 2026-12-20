@@ -15,7 +15,7 @@ spec:
       serviceAccountName: cloudnexus-monitor
       containers:
         - name: api-gateway
-          image: kubernetes-microservices-platform-api-gateway:latest
+          image: ghcr.io/shakilakhokhar/cloudnexus-api-gateway:latest
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 5000

@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: order-service
-          image: kubernetes-microservices-platform-order-service:latest
+          image: ghcr.io/shakilakhokhar/cloudnexus-order-service:latest
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 5003

@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: user-service
-          image: kubernetes-microservices-platform-user-service:latest
+          image: ghcr.io/shakilakhokhar/cloudnexus-user-service:latest
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 5001

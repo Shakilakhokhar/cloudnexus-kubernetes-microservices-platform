@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: product-service
-          image: kubernetes-microservices-platform-product-service:latest
+          image: ghcr.io/shakilakhokhar/cloudnexus-product-service:latest
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 5002

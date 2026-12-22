@@ -1,12 +1,12 @@
 # CloudNexus — Kubernetes Microservices Platform
 
-An end-to-end cloud-native microservices platform built with Python Flask, Docker, Kubernetes, Prometheus, and Grafana.
+An end-to-end cloud-native microservices platform built using Python Flask, Docker, Kubernetes, Prometheus, and Grafana.
 
 ## Overview
 
 CloudNexus demonstrates how independently deployable microservices can be containerized, orchestrated, monitored, and operated on Kubernetes.
 
-The platform includes an API Gateway, three backend microservices, Kubernetes deployments, centralized monitoring, Grafana dashboards, alerting, and persistent storage.
+The platform includes an API Gateway, three backend microservices, Kubernetes deployments, automated CI/CD, centralized monitoring, Grafana dashboards, alerting, and persistent storage.
 
 ## Architecture
 
@@ -39,21 +39,24 @@ flowchart TD
 | Backend | Python, Flask |
 | Containerization | Docker |
 | Orchestration | Kubernetes, Kind |
+| Package Management | Helm |
 | Monitoring | Prometheus |
 | Visualization | Grafana |
 | Cluster Metrics | Metrics Server |
 | Kubernetes Metrics | kube-state-metrics |
 | Storage | Kubernetes PersistentVolumeClaim |
+| CI/CD | GitHub Actions |
+| Container Registry | GitHub Container Registry |
 | Source Control | Git, GitHub |
 
 ## Microservices
 
 | Service | Port | Responsibility |
 |---|---:|---|
-| API Gateway | 5000 | Entry point for API requests |
+| API Gateway | 5000 | Central API request routing |
 | User Service | 5001 | User-related operations |
-| Product Service | 5002 | Product-related operations |
-| Order Service | 5003 | Order-related operations |
+| Product Service | 5002 | Product catalog operations |
+| Order Service | 5003 | Order processing |
 
 ## Project Structure
 
@@ -104,12 +107,12 @@ Deploy application manifests:
 kubectl apply -f k8s/
 ```
 
-Check workloads and services:
+Check workloads:
 
 ```bash
-kubectl get pods
-kubectl get deployments
-kubectl get services
+kubectl get pods -A
+kubectl get deployments -A
+kubectl get services -A
 ```
 
 ## Access the Application
@@ -126,9 +129,9 @@ http://localhost:5000
 
 ## Monitoring
 
-CloudNexus uses Prometheus and Grafana to monitor Kubernetes workloads.
+CloudNexus uses Prometheus and Grafana to monitor application and Kubernetes workloads.
 
-**Prometheus**
+### Prometheus
 
 ```bash
 kubectl port-forward -n monitoring service/prometheus 9090:9090
@@ -136,7 +139,7 @@ kubectl port-forward -n monitoring service/prometheus 9090:9090
 
 Open http://localhost:9090
 
-**Grafana**
+### Grafana
 
 ```bash
 kubectl port-forward -n monitoring service/grafana 3000:3000
@@ -149,14 +152,21 @@ Grafana dashboards include:
 - CloudNexus CPU Usage
 - CloudNexus Memory Usage
 
-Configured alert rules include:
+Configured alert rules:
 
 - CloudNexus-High-CPU
 - CloudNexus-High-Memory
 
+### Kubernetes Resource Metrics
+
+```bash
+kubectl top nodes
+kubectl top pods -A
+```
+
 ## Persistent Storage
 
-Grafana uses a Kubernetes PersistentVolumeClaim to retain its application data across pod restarts.
+Grafana uses a Kubernetes PersistentVolumeClaim to retain application data across pod restarts.
 
 Check storage:
 
@@ -165,22 +175,44 @@ kubectl get pvc -n monitoring
 kubectl get pv
 ```
 
-## Kubernetes Metrics
+## CI/CD Pipeline
 
-Check node and pod resource usage:
+GitHub Actions automates:
 
-```bash
-kubectl top nodes
-kubectl top pods -A
-```
+1. Python syntax and YAML validation.
+2. Docker image builds.
+3. Publishing container images to GitHub Container Registry.
+4. Kubernetes deployment through a self-hosted runner.
+5. Deployment rollout verification.
+
+Container images:
+
+- `ghcr.io/shakilakhokhar/cloudnexus-api-gateway:latest`
+- `ghcr.io/shakilakhokhar/cloudnexus-user-service:latest`
+- `ghcr.io/shakilakhokhar/cloudnexus-product-service:latest`
+- `ghcr.io/shakilakhokhar/cloudnexus-order-service:latest`
 
 ## Security
 
-- Grafana admin password is stored in a Kubernetes Secret rather than directly in the Deployment manifest.
-- Kubernetes RBAC is configured for monitoring access.
-- Sensitive environment files are excluded through `.gitignore`.
+Implemented security controls include:
 
-For production environments, use encrypted secret management, restricted RBAC, image version pinning, network policies, and TLS.
+- Grafana credentials stored in Kubernetes Secrets.
+- Kubernetes RBAC for monitoring access.
+- Non-root application containers.
+- Disabled privilege escalation and dropped Linux capabilities.
+- Sensitive environment files excluded through `.gitignore`.
+- Trivy configuration scanning.
+
+Some production-hardening findings and justified exceptions remain under review.
+
+Recommended production improvements:
+
+- Encrypted secret management.
+- Least-privilege RBAC.
+- NetworkPolicy enforcement with a compatible CNI.
+- Immutable image tags and image scanning.
+- TLS and secure ingress configuration.
+- Read-only root filesystems where application compatibility permits.
 
 ## Current Project Status
 
@@ -189,25 +221,30 @@ For production environments, use encrypted secret management, restricted RBAC, i
 - [x] Kind Kubernetes cluster
 - [x] Kubernetes deployments and services
 - [x] API Gateway integration
-- [x] Kubernetes monitoring integration
+- [x] Internal service communication
 - [x] Prometheus monitoring
 - [x] Grafana dashboards
 - [x] CPU and memory alerts
 - [x] Persistent Grafana storage
-- [x] Automated CI/CD pipeline
-- [ ] Production security hardening
-- [ ] Final testing and documentation
+- [x] Metrics Server
+- [x] kube-state-metrics
+- [x] GitHub Actions CI/CD
+- [x] GHCR image publishing
+- [x] Kubernetes deployment automation
+- [x] Final workload health verification
+- [ ] Remaining production security hardening
 
 ## Future Improvements
 
-- Automated Docker image builds
-- Container image scanning
-- Production-grade secret management
-- Ingress and TLS
-- Centralized logging
+- Production-grade secret management.
+- Ingress and TLS.
+- Centralized logging.
+- NetworkPolicy enforcement.
+- Advanced distributed tracing.
+- Production cloud deployment.
 
 ## Author
 
-CloudNexus — Kubernetes Microservices Platform
+**CloudNexus — Kubernetes Microservices Platform**
 
 A hands-on cloud-native DevOps engineering project.

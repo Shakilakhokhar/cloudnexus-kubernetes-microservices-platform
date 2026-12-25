@@ -244,6 +244,13 @@ document.getElementById("orderForm").addEventListener("submit", async (event) =>
 
 
 // Fetch Kubernetes monitoring data
+function escapeK8s(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;",
+        '"': "&quot;", "'": "&#39;"
+    })[char]);
+}
+
 async function loadKubernetesMonitoring() {
     try {
         const response = await fetch(`${API_URL}/k8s/monitoring`);
@@ -263,14 +270,53 @@ async function loadKubernetesMonitoring() {
         document.getElementById("totalNodes").textContent =
             `${data.summary.ready_nodes}/${data.summary.total_nodes}`;
 
+        const podRows = data.pods.map(p => `
+            <tr>
+                <td>${escapeK8s(p.name)}</td>
+                <td>${escapeK8s(p.namespace)}</td>
+                <td>${escapeK8s(p.status)}</td>
+                <td>${p.ready ? "Ready" : "Not Ready"}</td>
+                <td>${p.restarts}</td>
+            </tr>`).join("");
+
+        const deploymentRows = data.deployments.map(d => `
+            <tr>
+                <td>${escapeK8s(d.name)}</td>
+                <td>${escapeK8s(d.namespace)}</td>
+                <td>${d.ready}/${d.desired}</td>
+                <td>${d.available}</td>
+            </tr>`).join("");
+
+        const nodeRows = data.nodes.map(n => `
+            <tr>
+                <td>${escapeK8s(n.name)}</td>
+                <td>${n.status === "True" ? "Ready" : "Not Ready"}</td>
+                <td>${escapeK8s(n.version)}</td>
+            </tr>`).join("");
+
+        document.getElementById("k8sPodsTable").innerHTML =
+            podRows || '<tr><td colspan="5">No pods found</td></tr>';
+
+        document.getElementById("k8sDeploymentsTable").innerHTML =
+            deploymentRows || '<tr><td colspan="4">No deployments found</td></tr>';
+
+        document.getElementById("k8sNodesTable").innerHTML =
+            nodeRows || '<tr><td colspan="3">No nodes found</td></tr>';
+
     } catch (error) {
         console.error("Kubernetes monitoring error:", error);
 
-        document.getElementById("totalPods").textContent = "--";
-        document.getElementById("totalDeployments").textContent = "--";
-        document.getElementById("totalNodes").textContent = "--";
+        ["totalPods", "totalDeployments", "totalNodes"].forEach(id => {
+            document.getElementById(id).textContent = "--";
+        });
+
+        ["k8sPodsTable", "k8sDeploymentsTable", "k8sNodesTable"].forEach(id => {
+            document.getElementById(id).innerHTML =
+                '<tr><td>Monitoring data unavailable</td></tr>';
+        });
     }
 }
+
 // Initialize dashboard
 async function initializeDashboard() {
 
